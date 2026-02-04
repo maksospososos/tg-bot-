@@ -1,10 +1,16 @@
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.io.FileInputStream
+import java.util.Properties
+
+
+val props = Properties()
+props.load(FileInputStream("config.properties"))
+val BOT_TOKEN = props.getProperty("bot.token") ?: error("Создайте config.properties с bot.token=...")
 
 fun sendMessage(chatId: String, text: String) {
-    val token = "7723112734:AAGrQXh_kujM9PmcNPzPHG5jqAd_HYZRGmY"
-    val urlString = "https://api.telegram.org/bot$token/sendMessage" +
+    val urlString = "https://api.telegram.org/bot$BOT_TOKEN/sendMessage" +
             "?chat_id=$chatId&text=${URLEncoder.encode(text, "UTF-8")}"
     val url = URL(urlString)
     with(url.openConnection() as HttpURLConnection) {
@@ -14,8 +20,7 @@ fun sendMessage(chatId: String, text: String) {
 }
 
 fun getUpdates(offset: Long): String {
-    val token = "7723112734:AAGrQXh_kujM9PmcNPzPHG5jqAd_HYZRGmY"
-    val urlString = "https://api.telegram.org/bot$token/getUpdates?timeout=100&offset=$offset"
+    val urlString = "https://api.telegram.org/bot$BOT_TOKEN/getUpdates?timeout=100&offset=$offset"
     val url = URL(urlString)
     return with(url.openConnection() as HttpURLConnection) {
         requestMethod = "GET"
@@ -78,7 +83,7 @@ fun main() {
                     userScores[chatId] = 0
                 } else if (questionIndex < questions.size) {
                     if (text == answers[questionIndex]) {
-                        sendMessage(chatId, "Верно!")
+                        sendMessage(chatId, "✅ Верно!")
                         userScores[chatId] = userScores.getOrDefault(chatId, 0) + 1
                         val nextIndex = questionIndex + 1
                         if (nextIndex < questions.size) {
@@ -91,9 +96,9 @@ fun main() {
                             userScores.remove(chatId)
                         }
                     } else if (text in listOf("1", "2", "3", "4")) {
-                        sendMessage(chatId, "Неверно. Попробуйте ещё раз.")
+                        sendMessage(chatId, "❌ Неверно. Попробуйте ещё раз.")
                     } else {
-                        sendMessage(chatId, "Пожалуйста, ответьте цифрой от 1 до 4 или введите /start для начала квиза.")
+                        sendMessage(chatId, "Пожалуйста, ответьте цифрой от 1 до 4 или введите /start")
                     }
                 } else {
                     sendMessage(chatId, "Введите /start для начала квиза.")
